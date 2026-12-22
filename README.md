@@ -30,6 +30,20 @@ To inspect authorized models (`list_available_models`) or query LLMs (`ask_model
 > - **Never** paste your API key into an AI chat window or commit plaintext keys to Git (keep `.env` and local MCP configs out of version control).
 > - Prefer your client's secret input prompts or shell environment variables instead of hardcoding keys in command arguments.
 
+### Supported Clients at a Glance
+
+| Client | Setup Method | Secure Key Handling |
+| --- | --- | --- |
+| **[VS Code](#vs-code-recommended--secure-secret-prompt)** | `.vscode/mcp.json` or User Settings | `${input:kitool_api_key}` (`password: true`) |
+| **[Claude Code](#claude-code)** | `claude mcp add` or `.mcp.json` | Shell env `"${KITOOL_API_KEY}"` |
+| **[OpenAI Codex CLI](#openai-codex-cli)** | `codex mcp add` or `~/.codex/config.toml` | `env_vars = ["KITOOL_API_KEY"]` |
+| **[Gemini CLI](#gemini-cli)** | `gemini mcp add` or `~/.gemini/settings.json` | `"${KITOOL_API_KEY}"` |
+| **[Cursor & Windsurf](#cursor--windsurf)** | `~/.cursor/mcp.json` / `~/.codeium/windsurf/mcp_config.json` | `"${env:KITOOL_API_KEY}"` |
+| **[OpenCode](#opencode)** | `opencode mcp add` or `opencode.json` | `"{env:KITOOL_API_KEY}"` |
+| **[Claude Desktop](#claude-desktop)** | `claude_desktop_config.json` (user-local) | User-local `env` block (no `${env:...}` expansion) |
+| **[Cline / Roo Code & Others](#cline--roo-code--any-other-mcp-client)** | Stdio MCP settings UI (`Zed`, `Trae`, `Cherry Studio`, etc.) | Command `npx -y kitool-mcp-server` + optional `KITOOL_API_KEY` |
+| **[Docker](#docker)** | `docker run -i --rm -e KITOOL_API_KEY ...` | Inherited from host shell env |
+
 ### VS Code (Recommended — Secure Secret Prompt)
 
 Add to `.vscode/mcp.json` (or User Settings):
@@ -72,9 +86,54 @@ With your Kitool Aggregate Key exported in your shell environment (avoids saving
 claude mcp add kitool -e KITOOL_API_KEY="${KITOOL_API_KEY}" -- npx -y kitool-mcp-server
 ```
 
-### Claude Desktop / Cursor / Windsurf
+### OpenAI Codex CLI
 
-Add to your **user-local** (non-committed) MCP config (`claude_desktop_config.json`, global Cursor MCP settings, or Windsurf MCP settings). Omit the `env` block if you only need free model discovery:
+Zero-key setup via CLI:
+
+```bash
+codex mcp add kitool -- npx -y kitool-mcp-server
+```
+
+Or configure `~/.codex/config.toml` directly using `env_vars` so Codex forwards `KITOOL_API_KEY` from your shell environment without storing any secret in the file:
+
+```toml
+[mcp_servers.kitool]
+command = "npx"
+args = ["-y", "kitool-mcp-server"]
+env_vars = ["KITOOL_API_KEY"]
+```
+
+Verify inside Codex with `/mcp` or `codex mcp list`.
+
+### Gemini CLI
+
+Zero-key setup via CLI:
+
+```bash
+gemini mcp add -- kitool npx -y kitool-mcp-server
+```
+
+Or add to `~/.gemini/settings.json` (global) or `.gemini/settings.json` (project). Gemini CLI expands `${KITOOL_API_KEY}` from your shell environment (omit `env` for zero-key usage):
+
+```json
+{
+  "mcpServers": {
+    "kitool": {
+      "command": "npx",
+      "args": ["-y", "kitool-mcp-server"],
+      "env": {
+        "KITOOL_API_KEY": "${KITOOL_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+Verify inside Gemini CLI with `/mcp`.
+
+### Cursor & Windsurf
+
+Add to `~/.cursor/mcp.json` (or `.cursor/mcp.json`) for **Cursor**, or `~/.codeium/windsurf/mcp_config.json` (`%USERPROFILE%\.codeium\windsurf\mcp_config.json` on Windows) for **Windsurf**. Both clients natively expand `${env:KITOOL_API_KEY}` (omit `env` for zero-key usage):
 
 ```json
 {
@@ -90,7 +149,58 @@ Add to your **user-local** (non-committed) MCP config (`claude_desktop_config.js
 }
 ```
 
-*(If your client does not expand `${env:KITOOL_API_KEY}`, store your key only in a user-local config file outside any Git repository — never in a committed `.cursor/mcp.json`.)*
+### OpenCode
+
+Zero-key setup via CLI:
+
+```bash
+opencode mcp add kitool -- npx -y kitool-mcp-server
+```
+
+Or add to `~/.config/opencode/opencode.json` (global) or `opencode.json` (project). OpenCode uses `{env:KITOOL_API_KEY}` for safe environment variable interpolation:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "kitool": {
+        "type": "local",
+        "command": ["npx", "-y", "kitool-mcp-server"],
+        "enabled": true,
+        "environment": {
+          "KITOOL_API_KEY": "{env:KITOOL_API_KEY}"
+        }
+      }
+    }
+  }
+}
+```
+
+### Claude Desktop
+
+Add to your **user-local** `claude_desktop_config.json` (`~/Library/Application Support/Claude/claude_desktop_config.json` on macOS, or `%APPDATA%\Claude\claude_desktop_config.json` on Windows):
+
+```json
+{
+  "mcpServers": {
+    "kitool": {
+      "command": "npx",
+      "args": ["-y", "kitool-mcp-server"]
+    }
+  }
+}
+```
+
+*(Claude Desktop does not expand `${env:...}` placeholders and does not inherit shell profiles when launched from the GUI. To enable authorized/chat tools in Claude Desktop, add an `"env": { "KITOOL_API_KEY": "<your-kitool-key>" }` block inside that user-local file only — never commit it to Git.)*
+
+### Cline / Roo Code & Any Other MCP Client
+
+For **Cline**, **Roo Code**, **Zed**, **Trae**, **Cherry Studio**, or any other standard stdio MCP client, configure a local stdio server with:
+
+- **Command**: `npx`
+- **Arguments**: `-y kitool-mcp-server`
+- **Environment Variable** *(optional, required only for `list_available_models`, `ask_model`, `compare_answers`)*: `KITOOL_API_KEY`
 
 ### Docker
 
