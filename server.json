@@ -1,0 +1,107 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Kitool-Inc/kitool-mcp-server",
+  "title": "Kitool AI Gateway",
+  "description": "Official MCP server for Kitool (kitool.ai): list AI models, compare prices, and query LLMs.",
+  "version": "0.1.0",
+  "websiteUrl": "https://kitool.ai",
+  "repository": {
+    "url": "https://github.com/Kitool-Inc/kitool-mcp-server",
+    "source": "github",
+    "id": "1506590198"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "kitool-mcp-server",
+      "version": "0.1.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "KITOOL_API_KEY",
+          "description": "Default Kitool API key from https://kitool.ai/keys. Optional for model discovery and pricing tools; required for ask_model and compare_answers.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string",
+          "placeholder": "sk-..."
+        },
+        {
+          "name": "KITOOL_BASE_URL",
+          "description": "Kitool API gateway HTTPS base URL.",
+          "isRequired": false,
+          "isSecret": false,
+          "format": "string",
+          "default": "https://kitool.ai"
+        },
+        {
+          "name": "KITOOL_OPENAI_API_KEY",
+          "description": "Optional provider-specific Kitool API key override for OpenAI models.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string",
+          "placeholder": "sk-..."
+        },
+        {
+          "name": "KITOOL_ANTHROPIC_API_KEY",
+          "description": "Optional provider-specific Kitool API key override for Anthropic Claude models.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string",
+          "placeholder": "sk-..."
+        },
+        {
+          "name": "KITOOL_GEMINI_API_KEY",
+          "description": "Optional provider-specific Kitool API key override for Google Gemini models.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string",
+          "placeholder": "sk-..."
+        },
+        {
+          "name": "KITOOL_GROK_API_KEY",
+          "description": "Optional provider-specific Kitool API key override for xAI Grok models.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string",
+          "placeholder": "sk-..."
+        },
+        {
+          "name": "KITOOL_DEEPSEEK_API_KEY",
+          "description": "Optional provider-specific Kitool API key override for DeepSeek models.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string",
+          "placeholder": "sk-..."
+        },
+        {
+          "name": "KITOOL_QWEN_API_KEY",
+          "description": "Optional provider-specific Kitool API key override for Alibaba Qwen models.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string",
+          "placeholder": "sk-..."
+        },
+        {
+          "name": "KITOOL_GLM_API_KEY",
+          "description": "Optional provider-specific Kitool API key override for Zhipu GLM models.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string",
+          "placeholder": "sk-..."
+        },
+        {
+          "name": "KITOOL_KIMI_API_KEY",
+          "description": "Optional provider-specific Kitool API key override for Moonshot Kimi models.",
+          "isRequired": false,
+          "isSecret": true,
+          "format": "string",
+          "placeholder": "sk-..."
+        }
+      ]
+    }
+  ]
+}

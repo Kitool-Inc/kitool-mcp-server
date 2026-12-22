@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Validate registry & Glama manifests
+        run: npm run validate:manifests
+
+      - name: Run offline stdio MCP smoke test (2025 + 2026-07-28)
+        run: npm run test:smoke
+
+      - name: Verify packed npm tarball install & startup
+        run: npm run test:tarball
+
+      - name: Build Docker image
+        run: docker build -t kitool-mcp-server:ci .
+
+      - name: Verify Docker image zero-key stdio handshake (2025 + 2026-07-28)
+        run: node scripts/smoke-mcp.mjs --command docker --args run,-i,--rm,kitool-mcp-server:ci

@@ -1,0 +1,74 @@
+{
+  "name": "kitool-mcp-server",
+  "version": "0.1.0",
+  "mcpName": "io.github.Kitool-Inc/kitool-mcp-server",
+  "description": "Official MCP server for Kitool (kitool.ai): list AI models, compare prices, and query LLMs.",
+  "type": "module",
+  "bin": {
+    "kitool-mcp-server": "./dist/index.js"
+  },
+  "main": "./dist/server.js",
+  "types": "./dist/server.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/server.d.ts",
+      "import": "./dist/server.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "server.json"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "kitool",
+    "ai",
+    "llm",
+    "openai",
+    "anthropic",
+    "claude",
+    "gemini",
+    "deepseek",
+    "grok",
+    "api-gateway"
+  ],
+  "author": "Kitool, Inc. (https://kitool.ai)",
+  "license": "MIT",
+  "homepage": "https://kitool.ai",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Kitool-Inc/kitool-mcp-server.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Kitool-Inc/kitool-mcp-server/issues"
+  },
+  "scripts": {
+    "build": "tsc && node scripts/chmod-bin.mjs",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/index.js",
+    "dev": "tsx src/index.ts",
+    "test": "vitest run",
+    "test:smoke": "node scripts/smoke-mcp.mjs",
+    "test:tarball": "node scripts/test-tarball.mjs",
+    "validate:manifests": "node scripts/validate-manifests.mjs",
+    "inspect": "npx @modelcontextprotocol/inspector node dist/index.js",
+    "prepublishOnly": "npm run build && npm run test && npm run validate:manifests && npm run test:smoke"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.9.0",
+    "vitest": "^4.0.0"
+  }
+}

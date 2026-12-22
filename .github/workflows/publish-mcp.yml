@@ -1,0 +1,228 @@
+name: Publish npm & Official MCP Registry
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Semver release tag to verify (must exist and point to the checked-out commit)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  MCP_PUBLISHER_VERSION: v1.8.41
+  NODE_VERSION: "24"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version_check.outputs.version }}
+      pkg_name: ${{ steps.version_check.outputs.pkg_name }}
+      mcp_name: ${{ steps.version_check.outputs.mcp_name }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+
+      - name: Verify semver tag, commit match, package.json and server.json
+        id: version_check
+        shell: bash
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          pkg_name="$(node -p "require('./package.json').name")"
+          pkg_version="$(node -p "require('./package.json').version")"
+          mcp_name="$(node -p "require('./package.json').mcpName")"
+          server_version="$(node -p "require('./server.json').version")"
+
+          if [[ "$pkg_version" != "$server_version" ]]; then
+            echo "ERROR: package.json ($pkg_version) != server.json ($server_version)" >&2
+            exit 1
+          fi
+
+          if [[ "${GITHUB_REF_TYPE:-}" == "tag" ]]; then
+            tag="${GITHUB_REF_NAME}"
+          else
+            tag="${INPUT_TAG:-}"
+          fi
+
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "ERROR: Tag '$tag' is not a valid semver release tag (expected vX.Y.Z)." >&2
+            exit 1
+          fi
+
+          if [[ "$tag" != "v${pkg_version}" ]]; then
+            echo "ERROR: Release tag '$tag' does not match package version 'v${pkg_version}'." >&2
+            exit 1
+          fi
+
+          # Ensure workflow_dispatch actually runs against the exact commit tagged by $tag
+          head_sha="$(git rev-parse HEAD)"
+          tag_sha="$(git rev-list -n 1 "refs/tags/${tag}" 2>/dev/null || true)"
+          if [[ -z "$tag_sha" ]]; then
+            echo "ERROR: Tag 'refs/tags/${tag}' does not exist in this repository." >&2
+            exit 1
+          fi
+          if [[ "$head_sha" != "$tag_sha" ]]; then
+            echo "ERROR: Checked-out commit ($head_sha) does not match tag '${tag}' ($tag_sha)." >&2
+            exit 1
+          fi
+
+          echo "version=${pkg_version}" >> "$GITHUB_OUTPUT"
+          echo "pkg_name=${pkg_name}" >> "$GITHUB_OUTPUT"
+          echo "mcp_name=${mcp_name}" >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck, build, test & validate manifests
+        run: |
+          npm run typecheck
+          npm run build
+          npm test
+          npm run validate:manifests
+          npm run test:smoke
+          npm run test:tarball
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+      - name: Download, verify & run mcp-publisher validate before npm publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+
+          tar -xzf "$archive" mcp-publisher
+          chmod +x ./mcp-publisher
+          ./mcp-publisher validate
+
+  publish-npm:
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js (npm >= 11.5.1 for Trusted Publishing OIDC)
+        uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          registry-url: "https://registry.npmjs.org"
+          cache: "npm"
+
+      - name: Check npm CLI version and whether target version is already published
+        id: npm_check
+        shell: bash
+        env:
+          PKG_NAME: ${{ needs.validate.outputs.pkg_name }}
+          PKG_VER: ${{ needs.validate.outputs.version }}
+          EXPECTED_MCP: ${{ needs.validate.outputs.mcp_name }}
+        run: |
+          set -euo pipefail
+          npm --version
+
+          status="$(curl --silent --output /tmp/npm-pkg.json --write-out '%{http_code}' "https://registry.npmjs.org/${PKG_NAME}/${PKG_VER}")"
+          if [[ "$status" == "200" ]]; then
+            published_mcp="$(node -p "require('/tmp/npm-pkg.json').mcpName || ''")"
+            published_repo="$(node -p "const r = require('/tmp/npm-pkg.json').repository; typeof r === 'string' ? r : (r && r.url) || ''")"
+            if [[ "$published_mcp" != "$EXPECTED_MCP" || "$published_repo" != *"Kitool-Inc/kitool-mcp-server"* ]]; then
+              echo "ERROR: ${PKG_NAME}@${PKG_VER} already exists on npm with mismatched identity (mcpName=${published_mcp}, repo=${published_repo})." >&2
+              exit 1
+            fi
+            echo "already_published=true" >> "$GITHUB_OUTPUT"
+            echo "Verified ${PKG_NAME}@${PKG_VER} is already published with matching mcpName and repository; skipping npm publish for safe retry."
+          elif [[ "$status" == "404" ]]; then
+            echo "already_published=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ERROR: Unexpected HTTP ${status} querying npm registry for ${PKG_NAME}@${PKG_VER}." >&2
+            exit 1
+          fi
+
+      - name: Install dependencies & build
+        if: steps.npm_check.outputs.already_published != 'true'
+        run: |
+          npm ci
+          npm run build
+
+      - name: Publish to npm (Trusted Publishing OIDC preferred; optional NPM_TOKEN fallback)
+        if: steps.npm_check.outputs.already_published != 'true'
+        shell: bash
+        env:
+          NPM_TOKEN_INPUT: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -n "${NPM_TOKEN_INPUT}" ]]; then
+            NODE_AUTH_TOKEN="${NPM_TOKEN_INPUT}" npm publish --access public
+          else
+            # Uses npm Trusted Publishing (GitHub OIDC) once configured on npmjs.com
+            npm publish --provenance --access public
+          fi
+
+  publish-registry:
+    needs: [validate, publish-npm]
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+
+      - name: Download & verify pinned mcp-publisher binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+
+          tar -xzf "$archive" mcp-publisher
+          chmod +x ./mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+
+      - name: Authenticate via GitHub OIDC and publish to Official MCP Registry
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher validate
+          ./mcp-publisher publish
