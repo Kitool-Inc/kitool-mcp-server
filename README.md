@@ -2,7 +2,7 @@
 
 [![npm version](https://img.shields.io/npm/v/kitool-mcp-server.svg)](https://www.npmjs.com/package/kitool-mcp-server)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/Kitool-Inc/kitool-mcp-server/blob/main/LICENSE)
-[![MCP Registry](https://img.shields.io/badge/MCP-Official%20Registry-black.svg)](https://registry.modelcontextprotocol.io/)
+[![MCP Registry](https://img.shields.io/badge/MCP-Official%20Registry-black.svg)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Kitool-Inc%2Fkitool-mcp-server/versions/latest)
 [![Glama MCP Server](https://img.shields.io/badge/Glama-MCP%20Directory-0f172a.svg)](https://glama.ai/mcp/servers/Kitool-Inc/kitool-mcp-server)
 
 <a href="https://glama.ai/mcp/servers/Kitool-Inc/kitool-mcp-server">
@@ -187,6 +187,8 @@ npm run inspect
 - API Keys (Aggregate & Group Keys): [kitool.ai/keys](https://kitool.ai/keys)
 - Documentation & Quickstarts: [kitool.ai/docs](https://kitool.ai/docs)
 - Kitool Desktop (one-click CLI & MCP setup): [kitool.ai/download](https://kitool.ai/download)
+- Official MCP Registry: [`io.github.Kitool-Inc/kitool-mcp-server`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Kitool-Inc%2Fkitool-mcp-server/versions/latest)
+- Glama MCP Directory: [glama.ai/mcp/servers/Kitool-Inc/kitool-mcp-server](https://glama.ai/mcp/servers/Kitool-Inc/kitool-mcp-server)
 
 ## License
 
