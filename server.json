@@ -3,7 +3,7 @@
   "name": "io.github.Kitool-Inc/kitool-mcp-server",
   "title": "Kitool AI Gateway",
   "description": "Official MCP server for Kitool (kitool.ai): list AI models, compare prices, and query LLMs.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "websiteUrl": "https://kitool.ai",
   "repository": {
     "url": "https://github.com/Kitool-Inc/kitool-mcp-server",
@@ -15,7 +15,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "kitool-mcp-server",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

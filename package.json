@@ -1,11 +1,11 @@
 {
   "name": "kitool-mcp-server",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "mcpName": "io.github.Kitool-Inc/kitool-mcp-server",
   "description": "Official MCP server for Kitool (kitool.ai): list AI models, compare prices, and query LLMs.",
   "type": "module",
   "bin": {
-    "kitool-mcp-server": "./dist/index.js"
+    "kitool-mcp-server": "dist/index.js"
   },
   "main": "./dist/server.js",
   "types": "./dist/server.d.ts",
@@ -44,7 +44,7 @@
   "homepage": "https://kitool.ai",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Kitool-Inc/kitool-mcp-server.git"
+    "url": "git+https://github.com/Kitool-Inc/kitool-mcp-server.git"
   },
   "bugs": {
     "url": "https://github.com/Kitool-Inc/kitool-mcp-server/issues"

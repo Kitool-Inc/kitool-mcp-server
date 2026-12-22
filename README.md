@@ -284,7 +284,7 @@ npm run inspect
 
 ## Roadmap
 
-- **v0.1.0 (Current)**: Public model discovery, per-key Aggregate authorization catalog (`list_available_models`), channel-aware pricing & monthly spend comparison, single-model query & parallel multi-model second opinions with actual channel attribution (`X-Kitool-Group-ID`), dual-era MCP stdio (`2025` + `2026-07-28 server/discover`), Docker & Official MCP Registry support.
+- **v0.1.x (Current)**: Public model discovery, per-key Aggregate authorization catalog (`list_available_models`), channel-aware pricing & monthly spend comparison, single-model query & parallel multi-model second opinions with actual channel attribution (`X-Kitool-Group-ID`), dual-era MCP stdio (`2025` + `2026-07-28 server/discover`), Docker & Official MCP Registry support.
 - **Planned**: Hosted Streamable HTTP remote endpoint (`https://mcp.kitool.ai/mcp`) and multimodal creative tools (GPT Image & Wan 3 video generation).
 
 ---

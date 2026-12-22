@@ -19,6 +19,6 @@ export function getPackageVersion(): string {
     // Fallback when bundled without adjacent package.json
   }
 
-  cachedVersion = "0.1.0";
+  cachedVersion = "0.1.1";
   return cachedVersion;
 }
