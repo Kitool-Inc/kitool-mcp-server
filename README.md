@@ -3,9 +3,11 @@
 [![npm version](https://img.shields.io/npm/v/kitool-mcp-server.svg)](https://www.npmjs.com/package/kitool-mcp-server)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/Kitool-Inc/kitool-mcp-server/blob/main/LICENSE)
 [![MCP Registry](https://img.shields.io/badge/MCP-Official%20Registry-black.svg)](https://registry.modelcontextprotocol.io/)
-<!-- Uncomment once Glama indexing completes (required for punkpeye/awesome-mcp-servers PR):
-[![Glama MCP Server](https://glama.ai/mcp/servers/@Kitool-Inc/kitool-mcp-server/badge)](https://glama.ai/mcp/servers/@Kitool-Inc/kitool-mcp-server)
--->
+[![Glama MCP Server](https://img.shields.io/badge/Glama-MCP%20Directory-0f172a.svg)](https://glama.ai/mcp/servers/Kitool-Inc/kitool-mcp-server)
+
+<a href="https://glama.ai/mcp/servers/Kitool-Inc/kitool-mcp-server">
+  <img width="380" height="200" src="https://glama.ai/mcp/servers/Kitool-Inc/kitool-mcp-server/badge" alt="Kitool MCP Server" />
+</a>
 
 **One MCP. One Kitool API Key. Multiple AI Models.**
 
